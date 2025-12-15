@@ -1,13 +1,18 @@
 import 'package:flutter/material.dart';
 import 'pages/login_page.dart';
+import 'pages/dashboard_page.dart';
 
-void main() {
+
+void main() async {
+
+ 
   runApp(const MyApp());
 }
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
+  
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
@@ -17,7 +22,14 @@ class MyApp extends StatelessWidget {
         colorSchemeSeed: Colors.blue,
         useMaterial3: true,
       ),
-      home: const LoginPage(),
+      initialRoute: '/login',
+      routes: {
+        '/login': (context) => const LoginPage(),
+        '/dashboard': (context) {
+          final role = ModalRoute.of(context)!.settings.arguments as String;
+          return DashboardPage(role: role);
+        },
+      },
     );
   }
 }

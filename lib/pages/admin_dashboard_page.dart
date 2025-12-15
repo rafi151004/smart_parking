@@ -1,51 +1,57 @@
 import 'package:flutter/material.dart';
+// Import Halaman Admin
+import 'admin_home_page.dart'; // Home Admin (Pusat Navigasi)
+import 'admin_monitoring_page.dart';
+import 'admin_user_data_page.dart';
+import 'profile_page.dart'; // Profile (digunakan bersama)
 
-class AdminDashboardPage extends StatelessWidget {
-  const AdminDashboardPage({super.key});
+
+class DashboardPage extends StatefulWidget {
+  // role tetap diperlukan, meskipun kali ini kita hanya fokus pada 'admin'
+  final String role; 
+  const DashboardPage({super.key, required this.role});
+
+  @override
+  State<DashboardPage> createState() => _DashboardPageState();
+}
+
+class _DashboardPageState extends State<DashboardPage> {
+  int _selectedIndex = 0;
+  
+  // Daftar Halaman Admin
+  final List<Widget> _adminPages = const [
+    AdminDashboardPage(),  // 0: Home Admin (pusat navigasi)
+    AdminMonitoringPage(), // 1: Monitoring
+    AdminUserDataPage(),   // 2: Data User
+    ProfilePage(),         // 3: Profile (bersama)
+  ];
+
+  // Daftar Item Navigasi Admin
+  final List<BottomNavigationBarItem> _adminItems = const [
+    BottomNavigationBarItem(icon: Icon(Icons.home), label: "Home"),
+    BottomNavigationBarItem(icon: Icon(Icons.tv), label: "Monitoring"),
+    BottomNavigationBarItem(icon: Icon(Icons.people), label: "User Data"),
+    BottomNavigationBarItem(icon: Icon(Icons.person), label: "Profile"),
+  ];
 
   @override
   Widget build(BuildContext context) {
+    // Karena kita fokus hanya Admin, kita bisa langsung menggunakan list Admin.
+    // (Penting: Pastikan kode login sudah menjamin bahwa DashboardPage hanya dipanggil
+    // jika widget.role memang 'admin' jika Anda ingin menghapus pengecekan role di sini)
+    
     return Scaffold(
-      appBar: AppBar(
-        title: const Text("Admin Dashboard"),
-        actions: [
-          IconButton(
-            onPressed: () {
-              Navigator.pushReplacementNamed(context, "/login");
-            },
-            icon: const Icon(Icons.logout),
-          )
-        ],
-      ),
-      body: GridView.count(
-        crossAxisCount: 2,
-        padding: const EdgeInsets.all(16),
-        children: [
-          _adminMenu("Kelola Slot", Icons.edit_location),
-          _adminMenu("Data User", Icons.group),
-          _adminMenu("Laporan", Icons.bar_chart),
-          _adminMenu("Monitoring Live", Icons.remove_red_eye),
-        ],
-      ),
-    );
-  }
-
-  Widget _adminMenu(String title, IconData icon) {
-    return Container(
-      margin: const EdgeInsets.all(8),
-      decoration: BoxDecoration(
-        color: Colors.blue.shade50, 
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 38, color: Colors.blue),
-            const SizedBox(height: 8),
-            Text(title),
-          ],
-        ),
+      backgroundColor: const Color(0xFFF5F6FA),
+      
+      // Tampilkan halaman yang dipilih dari list Admin
+      body: SafeArea(child: _adminPages[_selectedIndex]), 
+      
+      // Bottom Navigation Bar
+      bottomNavigationBar: BottomNavigationBar(
+        type: BottomNavigationBarType.fixed,
+        currentIndex: _selectedIndex,
+        onTap: (index) => setState(() => _selectedIndex = index),
+        items: _adminItems,
       ),
     );
   }
